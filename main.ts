@@ -1,8 +1,8 @@
-// Tiny spreadsheet: make.fun's formula subset (SPEC.md), evaluated lazily; cells on a reference cycle are #CIRC!
+// A tiny spreadsheet: make.fun's formula subset (SPEC.md), evaluated lazily; cells on a reference cycle are #CIRC!
 import{mkdirSync,readdirSync,readFileSync,writeFileSync}from'node:fs'
 const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??'/output'
 const E=e=>({e}),X=v=>v?.e,V=E('#VALUE!'),NA=E('#N/A'),NUM=E('#NUM!'),D0=E('#DIV/0!'),T=v=>typeof v
-// nodes: [l,v] [g,c1,r1,c2,r2,single] [n] [f,name,args] [u,op,a] [p,a] [b,op,a,b]
+// tree nodes: [l,v] [g,c1,r1,c2,r2,single] [n] [f,name,args] [u,op,a] [p,a] [b,op,a,b]
 const TOK=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)(?![\w.(])|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y
 const parse=s=>{
 let t=[],m,i=0,op=v=>t[i]?.[5]==v
@@ -123,7 +123,7 @@ if(s[0]=='=')x.a=parse(s.slice(1)),fs.push(x)
 else x.v=s[0]=="'"?s.slice(1):s=='TRUE'||s=='FALSE'?s=='TRUE':/^-?\d+(\.\d+)?$/.test(s)?+s:s
 at.set(x.r*32+x.c,x)}
 // circular: reaches itself through the formula cells it names
-for(const f of fs)f.d=fs.filter(g=>rects(f.a,[]).some(q=>g.c>=q[1]&&g.c<=q[3]&&g.r>=q[2]&&g.r<=q[4]))
+for(const f of fs){const qs=rects(f.a,[]);f.d=fs.filter(g=>qs.some(q=>g.c>=q[1]&&g.c<=q[3]&&g.r>=q[2]&&g.r<=q[4]))}
 circ=new Set(fs.filter(f=>{const seen=new Set(),todo=[...f.d]
 for(let g;g=todo.pop();){if(g==f)return true;if(!seen.has(g))seen.add(g),todo.push(...g.d)}}))
 mkdirSync(`${O}/${id}`,{recursive:true})
